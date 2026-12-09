@@ -133,11 +133,23 @@ two places — a mounted AppImage under `/tmp/.mount_FreeCA*` (that path **chang
 is relaunched**, and a stale one looks exactly like a broken environment), or the system package in
 `/usr/lib/freecad/lib`. Final visual validation is always the user restarting FreeCAD.
 
-**Since 2026-08-16 this machine runs the SYSTEM package**, `extra/freecad` 1.1.3. Three
-consequences that bite:
+**Since 2026-08-16 this machine runs the SYSTEM package**, `extra/freecad` — 1.1.3 then, **1.1.4-4
+since 2026-12-09**. Three consequences that bite:
 
 - It must be **pinned** (`IgnorePkg = freecad` in `/etc/pacman.conf`). A `pacman -Syu` would
-  otherwise carry it to 1.2 and break this workbench.
+  otherwise carry it to the successor of 1.2 (the repos say **26.3** since 2026-12-04) and break
+  this workbench. **The pin does not shield it from its dependencies**: `pyside6` going 6.11 → 6.12
+  on 2026-10-10 left the GUI unable to start for two months (`libpyside6…so.6.11` not found) while
+  headless geometry kept working. The cure was Arch's own rebuild, taken from the Arch Linux
+  Archive with `pacman -U` and run by Christophe — never a symlink between `.so` versions. That
+  same evening the new package met the workaround of 2026-10-16 (a private PySide6 6.11 put on
+  `sys.path` by a `Mod/PySide6-6.11` folder, behind the `~/.local/bin/freecad-atelier` menu
+  launcher) and came up with nothing but the 3D view; the folder was moved out of `Mod/`. A check
+  run in an EMPTY throwaway home had passed: test on a **copy** of `~/.config/FreeCAD` and
+  `~/.local/share/FreeCAD`, Mods included, started through that launcher. 1.1.4-4
+  is the **last 1.1 package**: at the next PySide6 bump it must be rebuilt (`makepkg`), or this
+  workbench ported. Read the version with `freecadcmd --version`; `freecad --version` segfaults or
+  hangs on this package and proves nothing.
 - The system python is **not** the AppImage's: `shapely` and `cv2` were bundled there and must be
   installed here (`python-shapely`, `python-opencv`). Without `shapely`,
   `calligraphie.fusionner_contours` returns "not done" **silently** and overlapping strokes only
